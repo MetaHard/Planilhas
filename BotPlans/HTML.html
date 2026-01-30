@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerador Inteligente de Planilhas</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 40px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 12px;
+      width: 100%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Descreva a planilha que você precisa</h2>
+    <p>Explique em poucas palavras o que você quer controlar ou calcular.</p>
+
+    <textarea id="prompt"></textarea>
+    <button onclick="gerar()">Gerar planilha</button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+<script>
+function gerar() {
+  const texto = document.getElementById("prompt").value;
+  document.getElementById("status").innerText = "Analisando pedido e criando planilha...";
+
+  fetch("https://SEU_BACKEND.onrender.com/gerar-planilha", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pedido: texto })
+  })
+  .then(res => res.blob())
+  .then(blob => {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "planilha.xlsx";
+    a.click();
+    document.getElementById("status").innerText = "Planilha pronta!";
+  });
+}
+</script>
+</body>
+</html>

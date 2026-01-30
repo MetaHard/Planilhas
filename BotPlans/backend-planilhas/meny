@@ -1,0 +1,55 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+from fastapi.responses import FileResponse
+import openpyxl
+import uuid
+import requests
+import os
+
+app = FastAPI()
+
+class Pedido(BaseModel):
+    pedido: str
+
+API_KEY = os.getenv("API_KEY")
+
+@app.post("/gerar-planilha")
+def gerar_planilha(dados: Pedido):
+    colunas = analisar_com_ia(dados.pedido)
+    arquivo = criar_planilha(colunas)
+    return FileResponse(arquivo, filename="planilha.xlsx")
+
+def analisar_com_ia(texto):
+    prompt = f"""
+Transforme o pedido abaixo em colunas de uma planilha simples.
+Responda apenas com nomes de colunas separados por vírgula.
+
+Pedido:
+{texto}
+"""
+
+    resposta = requests.post(
+        "https://api.openai.com/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json"
+        },
+        json={
+            "model": "gpt-4o-mini",
+            "messages": [{"role": "user", "content": prompt}]
+        }
+    )
+
+    conteudo = resposta.json()["choices"][0]["message"]["content"]
+    return [c.strip() for c in conteudo.split(",")]
+
+def criar_planilha(colunas):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+
+    for i, coluna in enumerate(colunas, start=1):
+        ws.cell(row=1, column=i).value = coluna
+
+    nome_arquivo = f"/tmp/{uuid.uuid4()}.xlsx"
+    wb.save(nome_arquivo)
+    return nome_arquivo
