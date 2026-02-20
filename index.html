@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architect AI | Specialist</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --card: #16161a;
+            --primary: #3b82f6;
+            --accent: #60a5fa;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        nav {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ffffff10;
+        }
+
+        .logo { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+        .logo i { color: var(--primary); }
+
+        main { flex: 1; padding: 2rem; max-width: 1000px; margin: 0 auto; width: 100%; }
+
+        .hero { text-align: center; margin-bottom: 3rem; }
+        h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+        
+        /* Command Input */
+        .input-box { background: var(--card); border: 1px solid #ffffff10; border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; }
+        textarea { width: 100%; background: transparent; border: none; color: white; font-size: 1rem; height: 80px; resize: none; outline: none; }
+        .actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem; }
+
+        /* Questions Box */
+        #questions-box { display: none; background: #1e3a8a30; border: 1px solid var(--primary); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; }
+        .question-item { margin-bottom: 1rem; }
+        .question-item label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-dim); }
+        .question-item input { width: 100%; background: #000; border: 1px solid #ffffff20; padding: 0.75rem; color: white; border-radius: 8px; }
+
+        /* Preview Table */
+        #preview-box { display: none; margin-top: 2rem; animation: fadeIn 0.3s; }
+        .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .table-container { overflow-x: auto; background: var(--card); border-radius: 12px; border: 1px solid #ffffff10; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 1rem; border-bottom: 1px solid #ffffff10; text-transform: uppercase; color: var(--text-dim); }
+        td { padding: 1rem; border-bottom: 1px solid #ffffff05; }
+
+        button { padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: 0.2s; border: none; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--accent); }
+        .btn-secondary { background: #333; color: white; }
+        .btn-outline { background: transparent; border: 1px solid #ffffff20; color: white; }
+        .btn-outline:hover { background: #ffffff05; }
+        .btn-success { background: var(--success); color: white; }
+
+        #status { text-align: center; margin-top: 1.5rem; font-size: 0.95rem; line-height: 1.6; }
+        .status-step { display: block; opacity: 0.5; transition: opacity 0.3s, color 0.3s; }
+        .status-step.active { opacity: 1; color: var(--accent); font-weight: 600; }
+        .status-step.done { opacity: 0.8; color: var(--success); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo"><i class="fas fa-table"></i> Architect.ai</div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <h1>O Arquiteto de Planilhas</h1>
+            <p style="color: var(--text-dim)">Descreva sua necessidade e deixe a IA desenhar e popular sua planilha perfeita.</p>
+        </div>
+
+        <div class="input-box">
+            <textarea id="command" placeholder="Ex: Crie um controle de gastos mensais com categorias e status de pagamento..."></textarea>
+            <div class="actions">
+                <button class="btn-primary" id="main-btn" onclick="startFlow()">
+                    <i class="fas fa-magic"></i> Gerar Planilha
+                </button>
+            </div>
+        </div>
+
+        <div id="questions-box">
+            <h3 style="margin-top: 0"><i class="fas fa-comment-dots"></i> O Arquiteto tem algumas perguntas:</h3>
+            <div id="questions-list"></div>
+            <div class="actions">
+                <button class="btn-secondary" onclick="cancelSession()">Cancelar</button>
+                <button class="btn-primary" onclick="submitAnswers()">Responder e Continuar</button>
+            </div>
+        </div>
+
+        <div id="status"></div>
+
+        <div id="preview-box">
+            <div class="preview-header">
+                <h3 id="preview-title">Título da Planilha</h3>
+                <div style="display: flex; gap: 1rem">
+                    <button class="btn-outline" onclick="correctPrompt()"><i class="fas fa-edit"></i> Corrigir</button>
+                    <button class="btn-success" onclick="downloadFile()"><i class="fas fa-download"></i> Baixar XLSX</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="preview-table">
+                    <thead><tr id="table-head"></tr></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem">Visualizando as primeiras 5 linhas de dados gerados.</p>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = "http://localhost:8000";
+        let sessionId = null;
+        let currentCommand = "";
+
+        const STEPS = [
+            "O Agente está raciocinando...",
+            "Processando dados instantâneos..."
+        ];
+
+        function updateProgress(stepIndex) {
+            const status = document.getElementById('status');
+            status.innerHTML = STEPS.map((text, i) => {
+                let cls = "status-step";
+                if (i < stepIndex) cls += " done";
+                if (i === stepIndex) cls += " active";
+                return `<span class="${cls}">${i < stepIndex ? '✓ ' : i === stepIndex ? '⚡ ' : '○ '}${text}</span>`;
+            }).join('');
+        }
+
+        async function startFlow() {
+            const command = document.getElementById('command').value;
+            if (!command.trim()) return alert("Digite um comando.");
+            
+            const startTime = Date.now();
+            currentCommand = command;
+            hideBoxes();
+            
+            let currentStep = 0;
+            updateProgress(currentStep);
+            
+            const progressTimer = setInterval(() => {
+                if (currentStep < STEPS.length - 1) {
+                    currentStep++;
+                    updateProgress(currentStep);
+                }
+                
+                const elapsed = (Date.now() - startTime) / 1000;
+                if (elapsed > 45) {
+                    showStatus("O Agente está demorando mais que o esperado, mas continua tentando...", "orange");
+                }
+            }, 1000); 
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 segundos no front
+
+            try {
+                const response = await fetch(`${API_URL}/processar-comando`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command, action: "create", session_id: sessionId }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                clearInterval(progressTimer);
+                const data = await response.json();
+                sessionId = data.session_id;
+
+                const duration = ((Date.now() - startTime) / 1000).toFixed(1);
+
+                if (data.status === "need_info") {
+                    showQuestions(data.questions);
+                    showStatus(`O Agente precisa de mais detalhes (${duration}s).`, "var(--accent)");
+                } else if (data.status === "preview") {
+                    updateProgress(STEPS.length);
+                    showPreview(data.preview_data);
+                    showStatus(`✨ Planilha pronta em ${duration} segundos!`, "var(--success)");
+                }
+            } catch (err) {
+                clearInterval(progressTimer);
+                showStatus("❌ Erro: " + err.message, "var(--error)");
+            }
+        }
+
+        function showQuestions(questions) {
+            const list = document.getElementById('questions-list');
+            list.innerHTML = "";
+            questions.forEach((q, i) => {
+                list.innerHTML += `<div class="question-item">
+                    <label>${q}</label>
+                    <input type="text" class="q-input" data-q="${q}" placeholder="Sua resposta...">
+                </div>`;
+            });
+            document.getElementById('questions-box').style.display = 'block';
+        }
+
+        async function submitAnswers() {
+            const inputs = document.querySelectorAll('.q-input');
+            const answers = {};
+            inputs.forEach(input => { answers[input.dataset.q] = input.value; });
+            
+            document.getElementById('questions-box').style.display = 'none';
+            
+            let currentStep = 2; // Começa da arquitetura
+            updateProgress(currentStep);
+            const progressTimer = setInterval(() => {
+                if (currentStep < STEPS.length - 1) {
+                    currentStep++;
+                    updateProgress(currentStep);
+                }
+            }, 4000);
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 60000);
+
+            try {
+                const response = await fetch(`${API_URL}/processar-comando`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command: currentCommand, action: "create", session_id: sessionId, answers }),
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                clearInterval(progressTimer);
+                const data = await response.json();
+                if (data.status === "preview") {
+                    showPreview(data.preview_data);
+                    showStatus("✅ Planilha arquitetada com sucesso!", "var(--success)");
+                }
+            } catch (err) {
+                clearInterval(progressTimer);
+                showStatus("❌ Erro: " + err.message, "var(--error)");
+            }
+        }
+
+        function showPreview(preview) {
+            document.getElementById('preview-title').innerText = preview.title;
+            const head = document.getElementById('table-head');
+            const body = document.getElementById('table-body');
+            
+            head.innerHTML = preview.columns.map(c => `<th>${c.name}</th>`).join('');
+            body.innerHTML = preview.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+            
+            document.getElementById('preview-box').style.display = 'block';
+        }
+
+        async function downloadFile() {
+            window.open(`${API_URL}/baixar-planilha/${sessionId}`, '_blank');
+        }
+
+        function correctPrompt() {
+            document.getElementById('command').focus();
+            showStatus("Altere seu comando e clique em Gerar novamente.", "white");
+        }
+
+        async function cancelSession() {
+            await fetch(`${API_URL}/processar-comando`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: "cancel", session_id: sessionId })
+            });
+            sessionId = null;
+            location.reload();
+        }
+
+        function showStatus(text, color) {
+            const s = document.getElementById('status');
+            s.innerText = text;
+            s.style.color = color;
+        }
+
+        function hideBoxes() {
+            document.getElementById('questions-box').style.display = 'none';
+            document.getElementById('preview-box').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

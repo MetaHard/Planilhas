@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+google-genai
+openai
+openpyxl
+python-dotenv
+python-docx

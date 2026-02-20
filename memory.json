@@ -1,0 +1,24 @@
+{
+  "ai_memory": {
+    "project_name": "Architect AI - Global Spreadsheet Specialist",
+    "version": "2.0",
+    "core_philosophy": "Diversity in design, accuracy in data, and interactive collaboration.",
+    
+    "dynamic_prompts": {
+      "architect_instructions": "Consult Memória.docx for every structural decision. Aim for diverse layouts: dashboards, simple lists, trackers, financial ledgers, or creative personal logs. Vary colors beyond defaults (use pastel, dark mode, vibrant, or high-contrast corporate themes).",
+      "data_specialist_instructions": "Consult Memória.docx for domain knowledge. Ensure data variety and realistic Brazilian context. Never repeat rows.",
+      "interactivity_rules": "If the user's command is vague (e.g., 'make a list'), ask 2-3 specific questions about columns, purpose, or design preference before proceeding."
+    },
+    
+    "design_tokens": {
+      "palettes": [
+        {"name": "Oceanic", "colors": ["#0077b6", "#00b4d8", "#90e0ef"]},
+        {"name": "Forest", "colors": ["#2d6a4f", "#40916c", "#95d5b2"]},
+        {"name": "Sunset", "colors": ["#e63946", "#f1faee", "#a8dadc"]},
+        {"name": "Cyberpunk", "colors": ["#ff00ff", "#00ffff", "#ffff00"]},
+        {"name": "Eco-Minimalist", "colors": ["#f1f8e9", "#c5e1a5", "#33691e"]}
+      ],
+      "layout_types": ["Standard List", "Executive Dashboard", "Interactive Tracker", "Financial Ledger", "Project Roadmap"]
+    }
+  }
+}
